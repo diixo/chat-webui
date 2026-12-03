@@ -72,6 +72,36 @@ npm run build      # rebuild bundle.js / bundle.css
 ```
 
 
+## Chat agents
+
+The **Chat agents** sidebar item opens the agent catalog. Click an agent's name
+to view its description, instructions summary, metadata, and capabilities.
+**Copy link** copies a link that opens that agent's details directly.
+
+All agents share one server-side file, `data/chat_agents.json`, which is included
+in the repository and Docker images. It contains the Linguistic Sentence Analyzer
+agent; new agents are saved to the same file, preserving existing records.
+If the file is missing, the server creates an empty catalog on first use.
+Docker Compose mounts `./data` into the container so records survive container
+replacement.
+
+The API uses the server's existing Bearer API key, when configured:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/chat-agents` | List agents |
+| `GET /api/chat-agents/{id}` | Read one agent |
+| `POST /api/chat-agents` | Create and save an agent |
+
+To create an agent, send JSON with `name` and optional `description`,
+`instructions`, and `instructionsSummary`. The server assigns the ID and
+modification timestamp. Saves are serialized within the server process and
+written through a temporary file before atomically replacing the catalog.
+
+The builder's **Generate / Skip** and the details dialog's **Edit / Chat** are
+currently inactive. The storage API is ready for connecting those workflows.
+
+
 ## Add model locally
 
 You should `pip install huggingface_hub` to download models from HuggingFace Hub:

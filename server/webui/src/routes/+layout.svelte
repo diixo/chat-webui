@@ -31,6 +31,9 @@
 
 	let isChatRoute = $derived(page.route.id === '/chat/[id]');
 	let isHomeRoute = $derived(page.route.id === '/');
+	let isAgentsRoute = $derived(
+		page.route.id === '/agents' || page.route.id?.startsWith('/agents/') === true
+	);
 	let isNewChatMode = $derived(page.url.searchParams.get('new_chat') === 'true');
 	let showSidebarByDefault = $derived(activeMessages().length > 0 || isLoading());
 	let alwaysShowSidebarOnDesktop = $derived(config().alwaysShowSidebarOnDesktop);
@@ -112,6 +115,8 @@
 		} else if (isHomeRoute && isNewChatMode) {
 			// Keep sidebar open in new chat mode
 			sidebarOpen = true;
+		} else if (isAgentsRoute) {
+			sidebarOpen = isDesktop;
 		} else if (isChatRoute) {
 			// On chat routes, only auto-show sidebar if setting is enabled
 			if (autoShowSidebarOnNewChat) {
@@ -192,7 +197,7 @@
 		const apiKey = config().apiKey;
 
 		if (
-			(page.route.id === '/' || page.route.id === '/chat/[id]') &&
+			(page.route.id === '/' || page.route.id === '/chat/[id]' || isAgentsRoute) &&
 			page.status !== 401 &&
 			page.status !== 403
 		) {

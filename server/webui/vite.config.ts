@@ -92,6 +92,7 @@ export default defineConfig({
 
 	server: {
 		proxy: {
+			'/api/chat-agents': 'http://localhost:8080',
 			'/v1': 'http://localhost:8080',
 			'/props': 'http://localhost:8080',
 			'/models': 'http://localhost:8080',

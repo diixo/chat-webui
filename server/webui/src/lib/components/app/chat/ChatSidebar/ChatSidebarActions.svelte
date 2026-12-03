@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Search, SquarePen, X } from '@lucide/svelte';
+	import { page } from '$app/state';
+	import { Bot, Search, SquarePen, X } from '@lucide/svelte';
 	import { KeyboardShortcutInfo } from '$lib/components/app';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -20,6 +21,9 @@
 	}: Props = $props();
 
 	let searchInput: HTMLInputElement | null = $state(null);
+	let isAgentsRoute = $derived(
+		page.route.id === '/agents' || page.route.id?.startsWith('/agents/') === true
+	);
 
 	const chatSettingsDialog = getChatSettingsDialogContext();
 
@@ -83,6 +87,19 @@
 			</div>
 
 			<KeyboardShortcutInfo keys={['cmd', 'k']} />
+		</Button>
+
+		<Button
+			class="w-full justify-start backdrop-blur-none! {isAgentsRoute
+				? 'bg-sidebar-accent text-sidebar-accent-foreground'
+				: ''}"
+			href="#/agents"
+			onclick={handleMobileSidebarItemClick}
+			aria-current={isAgentsRoute ? 'page' : undefined}
+			variant="ghost"
+		>
+			<Bot class="h-4 w-4" />
+			Chat agents
 		</Button>
 
 		<Button

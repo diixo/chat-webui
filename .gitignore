@@ -18,3 +18,6 @@ server/public/_app/
 
 models/
 .env
+
+# Temporary files used for atomic agent catalog saves.
+data/.chat-agents-*.tmp

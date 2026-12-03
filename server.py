@@ -66,6 +66,7 @@ DEFAULT_GEN_PARAMS: dict[str, Any] = {
 # ---------------------------------------------------------------------------
 
 from agent_tooling import AgentTooling
+from chat_agents import ChatAgentStore, create_chat_agents_router
 
 _tooling: AgentTooling | None = None
 
@@ -387,6 +388,10 @@ def _check_auth(request: Request) -> None:
     auth = request.headers.get("Authorization", "")
     if not auth.startswith("Bearer ") or auth[7:] != ARGS.api_key:
         raise HTTPException(status_code=401, detail="Unauthorized")
+
+
+chat_agent_store = ChatAgentStore()
+app.include_router(create_chat_agents_router(chat_agent_store, _check_auth))
 
 
 def _assert_ready() -> None:

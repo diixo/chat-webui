@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "name": "Linguistic Sentence Analyzer",
+      "description": "An expert linguistic analysis agent specializing in comprehensive English sentence analysis, including tokenization, part-of-speech tagging, morphological analysis, syntactic dependency analysis, semantic role labeling, and clause structure identification.",
+      "instructions": "",
+      "instructionsSummary": "Operate as a meticulous linguistic analysis expert who dissects English sentences into comprehensive grammatical, syntactic, and semantic components using precise technical terminology and structured formatting.",
+      "id": "linguistic-sentence-analyzer",
+      "createdBy": "Anatoliy Podoba",
+      "isMine": true,
+      "ownerPermission": true,
+      "lastModified": "2026-08-15T02:53:10",
+      "inboundAccess": false
+    }
+  ]
+}

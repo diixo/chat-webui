@@ -6,6 +6,7 @@ __pycache__
 *.py[cod]
 models
 .env
+data/.chat-agents-*.tmp
 server/webui/node_modules
 server/webui/.svelte-kit
 server/webui/build
