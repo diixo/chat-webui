@@ -279,7 +279,7 @@
 				</Table.Body>
 			</Table.Root>
 
-			<div class="mt-4 flex flex-wrap items-center justify-between gap-4 border-t pt-4">
+			<div class="flex flex-wrap items-center justify-between gap-4 border-t pt-4">
 				<div class="flex items-center gap-3 text-sm">
 					<span id="agents-page-size-label" class="text-muted-foreground">Items per page</span>
 					<Select.Root type="single" bind:value={pageSize}>

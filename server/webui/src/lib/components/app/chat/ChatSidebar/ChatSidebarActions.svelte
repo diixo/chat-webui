@@ -98,8 +98,11 @@
 			aria-current={isAgentsRoute ? 'page' : undefined}
 			variant="ghost"
 		>
-			<Bot class="h-4 w-4" />
-			Chat agents
+			<div class="flex items-center gap-2">
+				<Bot class="h-4 w-4" />
+
+				Chat agents
+			</div>
 		</Button>
 
 		<Button
