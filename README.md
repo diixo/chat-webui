@@ -471,30 +471,6 @@ Example utterances the classifier routes to the right method:
 
 ---
 
-## Testing the Intent Classifier
-
-`test_classifier.py` runs the Codebeamer intent classifier **without starting the server**.  
-It loads the model directly via `utils.py` (reusing `SYSTEM_PROMPT` from `examples/codebeamer_app.py`) and checks classification accuracy across all tracker types.
-
-```bash
-python test_classifier.py
-```
-
-No `.env`, no Codebeamer connection, no HTTP port required — only the model files in `models/`.
-
-Sample output:
-```
-Loading model...
-Model loaded. Running 43 test cases...
-
-[PASS] create requirement: Battery voltage sensor shall measure range 9V to 16V
-[PASS] create bug: ABS sensor returns zero speed at vehicle start
-...
-Results: 43/43 passed — all passed!
-```
-
----
-
 ## After-response callback
 
 `register_after_response(fn)` is a lightweight server hook that lets you

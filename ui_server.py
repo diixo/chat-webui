@@ -489,7 +489,7 @@ class UIServer:
         classifier_prompt:  System prompt used only for server-side intent classification
                             (_classify_intent_sync). Separate from system_prompt so the
                             model doesn't output JSON in normal chat responses.
-        tooling:            Explicit tooling object (e.g. CodebeamerTooling). Takes
+        tooling:            Explicit tooling object (e.g. My Tooling). Takes
                             precedence over functions/classifier_prompt if provided.
         system_prompt:      System prompt injected into every regular chat request.
         prompt_style:       "auto" (default) uses the tokenizer's chat template;
