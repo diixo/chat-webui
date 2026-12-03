@@ -34,6 +34,7 @@
 	let isAgentsRoute = $derived(
 		page.route.id === '/agents' || page.route.id?.startsWith('/agents/') === true
 	);
+	let isAgentEditorRoute = $derived(page.route.id === '/agents/[id]');
 	let isNewChatMode = $derived(page.url.searchParams.get('new_chat') === 'true');
 	let showSidebarByDefault = $derived(activeMessages().length > 0 || isLoading());
 	let alwaysShowSidebarOnDesktop = $derived(config().alwaysShowSidebarOnDesktop);
@@ -104,6 +105,11 @@
 	}
 
 	$effect(() => {
+		if (isAgentEditorRoute) {
+			sidebarOpen = false;
+			return;
+		}
+
 		if (alwaysShowSidebarOnDesktop && isDesktop) {
 			sidebarOpen = true;
 			return;
@@ -257,18 +263,20 @@
 
 	<!-- Keep page scrolling inside the chat/sidebar instead of the document. -->
 	<Sidebar.Provider bind:open={sidebarOpen} class="fixed inset-0 min-h-0 overflow-hidden">
-		<div class="flex h-full min-h-0 min-w-0 w-full">
-			<Sidebar.Root class="h-full">
-				<ChatSidebar bind:this={chatSidebar} />
-			</Sidebar.Root>
+		<div class="flex h-full min-h-0 w-full min-w-0">
+			{#if !isAgentEditorRoute}
+				<Sidebar.Root class="h-full">
+					<ChatSidebar bind:this={chatSidebar} />
+				</Sidebar.Root>
 
-			{#if !(alwaysShowSidebarOnDesktop && isDesktop)}
-				<Sidebar.Trigger
-					class="transition-left absolute left-0 z-[900] duration-200 ease-linear {sidebarOpen
-						? 'md:left-[var(--sidebar-width)]'
-						: 'md:left-0!'}"
-					style="translate: 1rem 1rem;"
-				/>
+				{#if !(alwaysShowSidebarOnDesktop && isDesktop)}
+					<Sidebar.Trigger
+						class="transition-left absolute left-0 z-[900] duration-200 ease-linear {sidebarOpen
+							? 'md:left-[var(--sidebar-width)]'
+							: 'md:left-0!'}"
+						style="translate: 1rem 1rem;"
+					/>
+				{/if}
 			{/if}
 
 			<Sidebar.Inset class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

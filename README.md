@@ -77,6 +77,11 @@ npm run build      # rebuild bundle.js / bundle.css
 The **Chat agents** sidebar item opens the agent catalog. Click an agent's name
 to view its description, instructions summary, metadata, and capabilities.
 **Copy link** copies a link that opens that agent's details directly.
+**Edit** opens the agent's configuration card. Edit the name, description,
+instructions, instructions summary, welcome message, and suggested prompts, then
+choose **Save changes** to persist them. **Update preview** refreshes the welcome
+message and prompt cards without saving. Leaving with unsaved changes asks for
+confirmation.
 
 All agents share one server-side file, `data/chat_agents.json`, which is included
 in the repository and Docker images. It contains the Linguistic Sentence Analyzer
@@ -92,14 +97,20 @@ The API uses the server's existing Bearer API key, when configured:
 | `GET /api/chat-agents` | List agents |
 | `GET /api/chat-agents/{id}` | Read one agent |
 | `POST /api/chat-agents` | Create and save an agent |
+| `PUT /api/chat-agents/{id}` | Update an existing agent's editable fields |
 
 To create an agent, send JSON with `name` and optional `description`,
-`instructions`, and `instructionsSummary`. The server assigns the ID and
-modification timestamp. Saves are serialized within the server process and
+`instructions`, `instructionsSummary`, `welcomeMessage`, and `suggestedPrompts`
+(up to three prompts). The update endpoint accepts the same complete set of
+editable fields; omitted optional fields reset to their defaults. Updates
+preserve the agent ID and ownership metadata and refresh the modification
+timestamp. Agents without owner permission cannot be updated.
+Saves are serialized within the server process and
 written through a temporary file before atomically replacing the catalog.
 
-The builder's **Generate / Skip** and the details dialog's **Edit / Chat** are
-currently inactive. The storage API is ready for connecting those workflows.
+The builder's **Generate / Skip**, **Chat / Launch chat agent**, and preview
+message sending remain inactive. Document uploads, knowledge sources, actions,
+instruction refinement, and inbound connectors are not connected yet.
 
 
 ## Add model locally

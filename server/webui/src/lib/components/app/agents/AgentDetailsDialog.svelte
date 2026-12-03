@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { Check, Library, Link, Pencil, Plug, X } from '@lucide/svelte';
 	import { Tabs } from 'bits-ui';
 	import { Button } from '$lib/components/ui/button';
@@ -30,6 +31,16 @@
 		url.searchParams.set('agent', agent.id);
 		url.hash = '/agents';
 		copied = await copyToClipboard(url.toString(), 'Agent link copied');
+	}
+
+	async function editAgent() {
+		if (!agent?.ownerPermission) return;
+		const url = new URL(window.location.href);
+		url.searchParams.delete('agent');
+		url.hash = `/agents/${encodeURIComponent(agent.id)}`;
+		open = false;
+		onClose?.();
+		await goto(url.toString());
 	}
 </script>
 
@@ -165,7 +176,11 @@
 			</div>
 
 			<Dialog.Footer class="flex-row justify-end border-t p-4 sm:px-6">
-				<Button variant="outline" disabled><Pencil />Edit</Button>
+				<Button
+					variant="outline"
+					onclick={editAgent}
+					disabled={!agent.ownerPermission}><Pencil />Edit</Button
+				>
 				<Button class="bg-[rgb(0,145,218)] text-white hover:bg-[rgb(0,120,190)]" disabled
 					>Chat</Button
 				>

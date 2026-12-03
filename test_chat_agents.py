@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from chat_agents import (
     ChatAgentInput,
+    ChatAgentPermissionError,
     ChatAgentStorageError,
     ChatAgentStore,
     create_chat_agents_router,
@@ -53,6 +54,36 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(len(saved), 24)
         self.assertEqual(len(json.loads(self.path.read_text(encoding="utf-8"))["agents"]), 24)
 
+    def test_update_preserves_identity_other_agents_and_survives_restart(self):
+        original = self.store.create(ChatAgentInput(name="Original"))
+        other = self.store.create(ChatAgentInput(name="Unchanged", instructions="Keep me."))
+        updated = self.store.update(original.id, ChatAgentInput(
+            name="Updated", description="New description", instructions="Analyze sentences.",
+            instructionsSummary="Precise analysis", welcomeMessage="Вітаю!",
+            suggestedPrompts=["Analyze a sentence", "Find the subject"],
+        ))
+        self.assertEqual(updated.id, original.id)
+        self.assertEqual(updated.createdBy, original.createdBy)
+        self.assertEqual(updated.ownerPermission, original.ownerPermission)
+        self.assertGreater(updated.lastModified, original.lastModified)
+        restarted = ChatAgentStore(self.path)
+        self.assertEqual(restarted.get(original.id), updated)
+        self.assertEqual(restarted.get(other.id), other)
+        self.assertEqual(updated.welcomeMessage, "Вітаю!")
+        self.assertEqual(updated.suggestedPrompts, ["Analyze a sentence", "Find the subject"])
+        self.assertEqual(len(restarted.list()), 2)
+
+    def test_missing_and_readonly_updates_preserve_existing_catalog(self):
+        original = self.store.create(ChatAgentInput(name="Read only"))
+        contents = json.loads(self.path.read_text(encoding="utf-8"))
+        contents["agents"][0]["ownerPermission"] = False
+        self.path.write_text(json.dumps(contents), encoding="utf-8")
+        before = self.path.read_bytes()
+        self.assertIsNone(self.store.update("missing", ChatAgentInput(name="No new agent")))
+        with self.assertRaises(ChatAgentPermissionError):
+            self.store.update(original.id, ChatAgentInput(name="Do not change"))
+        self.assertEqual(self.path.read_bytes(), before)
+
     def test_corrupt_storage_is_never_replaced_with_an_empty_catalog(self):
         self.path.parent.mkdir(parents=True)
         for contents in ('{"agents":', '{"version":2,"agents":[]}'):
@@ -63,11 +94,13 @@ class StoreTests(unittest.TestCase):
                 self.assertEqual(self.path.read_text(encoding="utf-8"), contents)
 
     def test_failed_replace_preserves_previous_file_and_removes_temporary_file(self):
-        self.store.create(ChatAgentInput(name="Keep this agent"))
+        agent = self.store.create(ChatAgentInput(name="Keep this agent"))
         original = self.path.read_bytes()
         with patch("chat_agents.os.replace", side_effect=PermissionError("test failure")):
             with self.assertRaises(ChatAgentStorageError):
                 self.store.create(ChatAgentInput(name="Failed save"))
+            with self.assertRaises(ChatAgentStorageError):
+                self.store.update(agent.id, ChatAgentInput(name="Failed update"))
         self.assertEqual(self.path.read_bytes(), original)
         self.assertEqual(list(self.path.parent.glob(".chat-agents-*.tmp")), [])
 
@@ -90,7 +123,7 @@ class ApiTests(unittest.TestCase):
         self.headers = {"Authorization": "Bearer test-key"}
 
     def test_all_endpoints_require_authentication(self):
-        for method, url in (("get", "/api/chat-agents"), ("get", "/api/chat-agents/example"), ("post", "/api/chat-agents")):
+        for method, url in (("get", "/api/chat-agents"), ("get", "/api/chat-agents/example"), ("post", "/api/chat-agents"), ("put", "/api/chat-agents/example")):
             with self.subTest(method=method, url=url):
                 response = self.client.request(method, url, json={"name": "Agent"})
                 self.assertEqual(response.status_code, 401)
@@ -114,6 +147,43 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 422)
         self.assertFalse(self.path.exists())
 
+    def test_update_returns_saved_fields_and_rejects_missing_agent(self):
+        original = self.store.create(ChatAgentInput(name="Before"))
+        response = self.client.put(f"/api/chat-agents/{original.id}", headers=self.headers, json={
+            "name": "After", "description": "Updated description", "instructions": "Be precise.",
+            "welcomeMessage": "Welcome", "suggestedPrompts": ["First question", "Second question"],
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["id"], original.id)
+        self.assertEqual(response.json()["welcomeMessage"], "Welcome")
+        self.assertEqual(response.json()["suggestedPrompts"], ["First question", "Second question"])
+        self.assertEqual(self.client.get(f"/api/chat-agents/{original.id}", headers=self.headers).json(), response.json())
+        self.assertEqual(self.client.put("/api/chat-agents/missing", headers=self.headers, json={"name": "Missing"}).status_code, 404)
+        self.assertEqual(len(self.store.list()), 1)
+
+    def test_invalid_updates_do_not_modify_the_catalog(self):
+        original = self.store.create(ChatAgentInput(name="Keep"))
+        before = self.path.read_bytes()
+        for payload in (
+            {"name": " "}, {"name": "A", "id": "changed-id"}, {"name": "A", "ownerPermission": False},
+            {"name": "A", "welcomeMessage": "x" * 5001}, {"name": "A", "suggestedPrompts": ["x"] * 4},
+            {"name": "A", "suggestedPrompts": [" "]}, {"name": "A", "suggestedPrompts": ["x" * 1001]},
+        ):
+            with self.subTest(payload_keys=list(payload)):
+                response = self.client.put(f"/api/chat-agents/{original.id}", headers=self.headers, json=payload)
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_readonly_agent_cannot_be_updated(self):
+        original = self.store.create(ChatAgentInput(name="Read only"))
+        contents = json.loads(self.path.read_text(encoding="utf-8"))
+        contents["agents"][0]["ownerPermission"] = False
+        self.path.write_text(json.dumps(contents), encoding="utf-8")
+        before = self.path.read_bytes()
+        response = self.client.put(f"/api/chat-agents/{original.id}", headers=self.headers, json={"name": "Changed"})
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.path.read_bytes(), before)
+
     def test_storage_error_is_reported_without_overwriting_data(self):
         self.path.write_text("broken json", encoding="utf-8")
         with self.assertLogs("chat_agents", level="ERROR"):
@@ -135,6 +205,10 @@ class ServerIntegrationTests(unittest.TestCase):
                 response = client.post("/api/chat-agents", headers=headers, json={"name": "Integrated"})
                 self.assertEqual(response.status_code, 201)
                 self.assertEqual(client.get("/api/chat-agents", headers=headers).json()[0]["name"], "Integrated")
+                agent_id = response.json()["id"]
+                updated = client.put(f"/api/chat-agents/{agent_id}", headers=headers, json={"name": "Edited", "welcomeMessage": "Hello"})
+                self.assertEqual(updated.status_code, 200)
+                self.assertEqual(ChatAgentStore(path).get(agent_id).welcomeMessage, "Hello")
 
 
 if __name__ == "__main__":

@@ -5,6 +5,8 @@ export interface CreateChatAgent {
 	description?: string;
 	instructions?: string;
 	instructionsSummary?: string;
+	welcomeMessage?: string;
+	suggestedPrompts?: string[];
 }
 
 export interface ChatAgent {
@@ -13,6 +15,8 @@ export interface ChatAgent {
 	description: string;
 	instructions: string;
 	instructionsSummary: string;
+	welcomeMessage: string;
+	suggestedPrompts: string[];
 	createdBy: string;
 	isMine: boolean;
 	ownerPermission: boolean;
@@ -31,5 +35,12 @@ export class ChatAgentsService {
 
 	static create(agent: CreateChatAgent): Promise<ChatAgent> {
 		return apiPost<ChatAgent>('/api/chat-agents', agent);
+	}
+
+	static update(id: string, agent: CreateChatAgent): Promise<ChatAgent> {
+		return apiFetch<ChatAgent>(`/api/chat-agents/${encodeURIComponent(id)}`, {
+			method: 'PUT',
+			body: JSON.stringify(agent)
+		});
 	}
 }

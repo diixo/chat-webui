@@ -10,7 +10,7 @@ import uuid
 from contextlib import suppress
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Annotated, Callable, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
@@ -28,6 +28,10 @@ class ChatAgentInput(BaseModel):
     description: str = Field(default="", max_length=50000)
     instructions: str = Field(default="", max_length=50000)
     instructionsSummary: str = Field(default="", max_length=50000)
+    welcomeMessage: str = Field(default="", max_length=5000)
+    suggestedPrompts: list[Annotated[str, Field(min_length=1, max_length=1000)]] = Field(
+        default_factory=list, max_length=3,
+    )
 
 
 class ChatAgent(ChatAgentInput):
@@ -47,6 +51,10 @@ class ChatAgentFile(BaseModel):
 
 
 class ChatAgentStorageError(RuntimeError):
+    pass
+
+
+class ChatAgentPermissionError(RuntimeError):
     pass
 
 
@@ -113,6 +121,24 @@ class ChatAgentStore:
             self._write(document)
             return agent
 
+    def update(self, agent_id: str, payload: ChatAgentInput) -> ChatAgent | None:
+        with self._lock:
+            document = self._read()
+            for index, agent in enumerate(document.agents):
+                if agent.id != agent_id:
+                    continue
+                if not agent.ownerPermission:
+                    raise ChatAgentPermissionError("This agent cannot be edited")
+                updated = ChatAgent.model_validate({
+                    **agent.model_dump(),
+                    **payload.model_dump(),
+                    "lastModified": datetime.now(timezone.utc),
+                })
+                document.agents[index] = updated
+                self._write(document)
+                return updated
+            return None
+
 
 def create_chat_agents_router(
     store: ChatAgentStore,
@@ -147,5 +173,17 @@ def create_chat_agents_router(
             return store.create(payload)
         except ChatAgentStorageError as exc:
             raise storage_failure(exc) from exc
+
+    @router.put("/{agent_id}", response_model=ChatAgent)
+    def update_agent(agent_id: str, payload: ChatAgentInput) -> ChatAgent:
+        try:
+            agent = store.update(agent_id, payload)
+        except ChatAgentPermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except ChatAgentStorageError as exc:
+            raise storage_failure(exc) from exc
+        if agent is None:
+            raise HTTPException(status_code=404, detail="Chat agent not found")
+        return agent
 
     return router
