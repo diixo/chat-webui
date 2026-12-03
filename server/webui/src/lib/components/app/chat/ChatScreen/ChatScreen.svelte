@@ -427,7 +427,7 @@
 	>
 		<div class="m-auto w-full max-w-[48rem] shrink-0 px-4">
 			<div class="mb-10 text-center" in:fade={{ duration: 300 }}>
-				<h1 class="text-2xl font-semibold tracking-tight md:text-3xl">Aitetiq</h1>
+				<h1 class="text-2xl font-semibold tracking-tight md:text-3xl">Viix</h1>
 
 				<h4 class="mb-2 font-semibold">deliver impossible excellence</h4>
 
