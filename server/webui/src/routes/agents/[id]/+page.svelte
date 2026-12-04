@@ -25,6 +25,7 @@
 	import AgentInstructionsEditor from '$lib/components/app/agents/AgentInstructionsEditor.svelte';
 	import AgentPreview from '$lib/components/app/agents/AgentPreview.svelte';
 	import type { PreviewKnowledgeSelection } from '$lib/components/app/agents/AgentKnowledgeMenu.svelte';
+	import type { PreviewResponseMode } from '$lib/components/app/agents/AgentResponseModeMenu.svelte';
 	import {
 		ChatAgentsService,
 		type ChatAgent,
@@ -46,6 +47,7 @@
 	let preview = $state<AgentDraft>(emptyDraft());
 	let previewPrompt = $state('');
 	let previewKnowledgeSelection = $state<PreviewKnowledgeSelection>({ mode: 'all', sourceIds: [] });
+	let previewResponseMode = $state<PreviewResponseMode>('smart');
 	const desktopPreview = new MediaQuery('(min-width: 1024px)');
 	let desktopPreviewOpen = $state(true);
 	let mobilePreviewOpen = $state(false);
@@ -131,6 +133,7 @@
 			editingName = false;
 			editingDescription = false;
 			previewKnowledgeSelection = { mode: 'all', sourceIds: [] };
+			previewResponseMode = 'smart';
 			updatePreview();
 		} catch {
 			if (version === requestVersion)
@@ -604,6 +607,7 @@
 				agent={preview}
 				bind:prompt={previewPrompt}
 				bind:knowledgeSelection={previewKnowledgeSelection}
+				bind:responseMode={previewResponseMode}
 				onClose={closePreview}
 			/>
 		</aside>
@@ -633,6 +637,7 @@
 				agent={preview}
 				bind:prompt={previewPrompt}
 				bind:knowledgeSelection={previewKnowledgeSelection}
+				bind:responseMode={previewResponseMode}
 				onClose={closePreview}
 			/>
 		</Sheet.Content>

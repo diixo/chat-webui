@@ -4,17 +4,20 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import AgentKnowledgeMenu, { type PreviewKnowledgeSelection } from './AgentKnowledgeMenu.svelte';
+	import AgentResponseModeMenu, { type PreviewResponseMode } from './AgentResponseModeMenu.svelte';
 
 	const previewId = $props.id();
 	let {
 		agent,
 		prompt = $bindable(''),
 		knowledgeSelection = $bindable<PreviewKnowledgeSelection>({ mode: 'all', sourceIds: [] }),
+		responseMode = $bindable<PreviewResponseMode>('smart'),
 		onClose
 	}: {
 		agent: { name: string; welcomeMessage: string; suggestedPrompts: string[] };
 		prompt?: string;
 		knowledgeSelection?: PreviewKnowledgeSelection;
+		responseMode?: PreviewResponseMode;
 		onClose: () => void;
 	} = $props();
 	let promptInput = $state<HTMLTextAreaElement | null>(null);
@@ -99,7 +102,7 @@
 				<Button variant="ghost" size="icon" class="size-8" aria-label="More actions" disabled
 					><Plus /></Button
 				>
-				<Button variant="ghost" size="sm" class="ml-auto" disabled><Sparkles />Smart</Button>
+				<AgentResponseModeMenu bind:mode={responseMode} />
 				<Button
 					class="size-8 bg-[rgb(0,145,218)] text-white"
 					size="icon"
