@@ -139,7 +139,7 @@
 		maxlength={maxLength}
 		aria-label="Instructions"
 		placeholder="Describe your agent's role, behavior, and response style."
-		class="[field-sizing:fixed] h-80 min-h-48 resize-y rounded-none border-0 p-4 text-sm leading-relaxed shadow-none focus-visible:ring-0 dark:bg-transparent"
+		class="font-amazon-ember [field-sizing:fixed] h-80 min-h-48 resize-y rounded-none border-0 p-4 text-sm leading-[20px] shadow-none focus-visible:ring-0 dark:bg-transparent"
 		oninput={(event) => updateValue(event.currentTarget.value)}
 		onkeydown={(event) => {
 			if (!(event.ctrlKey || event.metaKey) || event.altKey) return;

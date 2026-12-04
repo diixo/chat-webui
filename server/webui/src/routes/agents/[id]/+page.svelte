@@ -202,13 +202,16 @@
 />
 
 {#snippet sectionHeading(title: string, description: string)}
-	<div class="min-w-0">
-		<h3 class="text-base font-semibold">{title}</h3>
-		<p class="mt-1 text-sm leading-relaxed font-normal text-muted-foreground">{description}</p>
+	<div class="flex min-w-0 flex-[1_1_16rem] items-start gap-3">
+		<ChevronDown
+			class="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+			aria-hidden="true"
+		/>
+		<div class="min-w-0">
+			<h3 class="text-base font-semibold">{title}</h3>
+			<p class="mt-1 text-sm leading-relaxed font-normal text-muted-foreground">{description}</p>
+		</div>
 	</div>
-	<ChevronDown
-		class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-	/>
 {/snippet}
 
 <div class="flex min-h-0 flex-1 overflow-hidden">
@@ -416,7 +419,7 @@
 							<legend class="sr-only">Agent configuration</legend>
 							<details class="group overflow-hidden rounded-xl border bg-card" open>
 								<summary
-									class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 focus-visible:outline-2 focus-visible:outline-ring"
+									class="flex cursor-pointer list-none items-start gap-4 p-5 focus-visible:outline-2 focus-visible:outline-ring"
 									>{@render sectionHeading(
 										'Agent persona',
 										'Help your agent understand its identity, behavior, and communication style'
@@ -449,33 +452,46 @@
 											agent's behavior.
 										</p>
 										<div
-											class="flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center"
+											class="flex flex-col items-center gap-2 rounded-lg border border-dashed p-3 text-center"
 										>
 											<Upload class="size-6 text-muted-foreground" />
-											<Button variant="outline" size="sm" disabled>Upload files</Button>
-											<p class="text-sm text-muted-foreground">
-												Document uploads are not available yet.
-											</p>
+											<Button
+												variant="link"
+												size="sm"
+												class="h-auto p-0 text-blue-600 underline disabled:opacity-100 dark:text-blue-400"
+												disabled>Upload files</Button
+											>
 										</div>
 									</div>
 								</div>
 							</details>
 							<details class="group overflow-hidden rounded-xl border bg-card" open>
 								<summary
-									class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 focus-visible:outline-2 focus-visible:outline-ring"
-									>{@render sectionHeading(
+									class="flex cursor-pointer list-none flex-wrap items-start gap-4 p-5 focus-visible:outline-2 focus-visible:outline-ring"
+									onclick={(event) => {
+										if (
+											event.target instanceof Element &&
+											event.target.closest('[data-section-actions]')
+										)
+											event.preventDefault();
+									}}
+								>
+									{@render sectionHeading(
 										'Knowledge sources (0)',
 										"Relevant knowledge that powers your chat agent's insights"
-									)}</summary
-								>
-								<div class="space-y-4 border-t p-5">
-									<div class="flex flex-wrap gap-2">
+									)}
+									<div
+										class="ml-auto flex shrink-0 flex-wrap justify-end gap-2"
+										data-section-actions
+									>
 										<Button variant="outline" size="sm" disabled><Plus />Create</Button><Button
 											variant="outline"
 											size="sm"
 											disabled><Library />Link spaces</Button
 										>
 									</div>
+								</summary>
+								<div class="space-y-4 border-t p-5">
 									<p class="text-sm leading-relaxed text-muted-foreground">
 										Link knowledge sources to focus your chat agent on specific data. Knowledge
 										connections are not available yet.
@@ -484,20 +500,28 @@
 							</details>
 							<details class="group overflow-hidden rounded-xl border bg-card" open>
 								<summary
-									class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 focus-visible:outline-2 focus-visible:outline-ring"
-									>{@render sectionHeading(
-										'Actions (0)',
-										'Tools your chat agent has access to'
-									)}</summary
+									class="flex cursor-pointer list-none flex-wrap items-start gap-4 p-5 focus-visible:outline-2 focus-visible:outline-ring"
+									onclick={(event) => {
+										if (
+											event.target instanceof Element &&
+											event.target.closest('[data-section-actions]')
+										)
+											event.preventDefault();
+									}}
 								>
-								<div class="space-y-4 border-t p-5">
-									<div class="flex flex-wrap gap-2">
+									{@render sectionHeading('Actions (0)', 'Tools your chat agent has access to')}
+									<div
+										class="ml-auto flex shrink-0 flex-wrap justify-end gap-2"
+										data-section-actions
+									>
 										<Button variant="outline" size="sm" disabled><Plus />Create</Button><Button
 											variant="outline"
 											size="sm"
 											disabled><Link />Link actions</Button
 										>
 									</div>
+								</summary>
+								<div class="space-y-4 border-t p-5">
 									<p class="text-sm leading-relaxed text-muted-foreground">
 										Connect actions your chat agent can perform. Action connections are not
 										available yet.
@@ -506,7 +530,7 @@
 							</details>
 							<details class="group overflow-hidden rounded-xl border bg-card" open>
 								<summary
-									class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 focus-visible:outline-2 focus-visible:outline-ring"
+									class="flex cursor-pointer list-none items-start gap-4 p-5 focus-visible:outline-2 focus-visible:outline-ring"
 									>{@render sectionHeading(
 										'Customization',
 										'Details to help recognize the chat agent'
@@ -538,6 +562,7 @@
 												<Button
 													variant="ghost"
 													size="sm"
+													class="text-blue-600 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-400"
 													aria-label={`Clear suggested prompt ${index + 1}`}
 													disabled={readOnly || !draft.suggestedPrompts[index]}
 													onclick={() => (draft.suggestedPrompts[index] = '')}>Clear</Button
@@ -602,6 +627,19 @@
 {/if}
 
 <style>
+	[data-section-actions] :global(button) {
+		color: var(--color-blue-600);
+		border-color: currentColor;
+	}
+
+	:global(.dark) [data-section-actions] :global(button) {
+		color: var(--color-blue-400);
+	}
+
+	[data-section-actions] :global(button:disabled) {
+		opacity: 1;
+	}
+
 	summary::-webkit-details-marker {
 		display: none;
 	}

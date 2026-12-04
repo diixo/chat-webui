@@ -4,6 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Textarea } from '$lib/components/ui/textarea';
 
+	const previewId = $props.id();
 	let {
 		agent,
 		prompt = $bindable(''),
@@ -46,12 +47,25 @@
 	</div>
 	<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
 		<div class="flex min-h-full flex-col items-center justify-center px-6 py-8 text-center">
-			<div
-				class="mb-5 flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white"
+			<Sparkles
+				class="mb-5 size-[calc(3.5rem/1.5)] shrink-0"
+				color={`url(#${previewId}-sparkles-gradient)`}
 				aria-hidden="true"
 			>
-				<Sparkles class="size-7" />
-			</div>
+				<defs>
+					<linearGradient
+						id={`${previewId}-sparkles-gradient`}
+						gradientUnits="userSpaceOnUse"
+						x1="0"
+						y1="0"
+						x2="24"
+						y2="24"
+					>
+						<stop offset="0%" stop-color="var(--color-blue-600)" />
+						<stop offset="100%" stop-color="var(--color-violet-600)" />
+					</linearGradient>
+				</defs>
+			</Sparkles>
 			<h2 class="max-w-full text-2xl font-semibold break-words">
 				{agent.name || 'Your chat agent'}
 			</h2>
@@ -97,10 +111,16 @@
 					<li class="min-w-0">
 						<button
 							type="button"
-							class="block w-full min-w-0 truncate rounded-lg border bg-background p-3 text-left text-sm transition-colors hover:border-blue-400 hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-ring"
+							class="flex min-h-10 w-full min-w-0 items-center gap-3 rounded-lg border bg-background px-3 py-2 text-left text-sm transition-colors hover:border-blue-400 hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-ring"
 							title={suggestion}
-							onclick={() => choosePrompt(suggestion)}>{suggestion}</button
+							onclick={() => choosePrompt(suggestion)}
 						>
+							<span
+								class="material-icons shrink-0 bg-gradient-to-br from-blue-600 to-violet-600 bg-clip-text text-transparent"
+								aria-hidden="true">reviews</span
+							>
+							<span class="min-w-0 truncate">{suggestion}</span>
+						</button>
 					</li>
 				{/each}
 			</ul>
