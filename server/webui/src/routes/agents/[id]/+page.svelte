@@ -48,6 +48,7 @@
 	let previewPrompt = $state('');
 	let previewKnowledgeSelection = $state<PreviewKnowledgeSelection>({ mode: 'all', sourceIds: [] });
 	let previewResponseMode = $state<PreviewResponseMode>('smart');
+	let previewWebSearchEnabled = $state(false);
 	const desktopPreview = new MediaQuery('(min-width: 1024px)');
 	let desktopPreviewOpen = $state(true);
 	let mobilePreviewOpen = $state(false);
@@ -134,6 +135,7 @@
 			editingDescription = false;
 			previewKnowledgeSelection = { mode: 'all', sourceIds: [] };
 			previewResponseMode = 'smart';
+			previewWebSearchEnabled = false;
 			updatePreview();
 		} catch {
 			if (version === requestVersion)
@@ -608,6 +610,7 @@
 				bind:prompt={previewPrompt}
 				bind:knowledgeSelection={previewKnowledgeSelection}
 				bind:responseMode={previewResponseMode}
+				bind:webSearchEnabled={previewWebSearchEnabled}
 				onClose={closePreview}
 			/>
 		</aside>
@@ -638,6 +641,7 @@
 				bind:prompt={previewPrompt}
 				bind:knowledgeSelection={previewKnowledgeSelection}
 				bind:responseMode={previewResponseMode}
+				bind:webSearchEnabled={previewWebSearchEnabled}
 				onClose={closePreview}
 			/>
 		</Sheet.Content>

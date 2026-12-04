@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Plus, Send, Sparkles, X } from '@lucide/svelte';
+	import { Send, Sparkles, X } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import AgentKnowledgeMenu, { type PreviewKnowledgeSelection } from './AgentKnowledgeMenu.svelte';
 	import AgentResponseModeMenu, { type PreviewResponseMode } from './AgentResponseModeMenu.svelte';
+	import AgentMoreActionsMenu from './AgentMoreActionsMenu.svelte';
 
 	const previewId = $props.id();
 	let {
@@ -12,12 +13,14 @@
 		prompt = $bindable(''),
 		knowledgeSelection = $bindable<PreviewKnowledgeSelection>({ mode: 'all', sourceIds: [] }),
 		responseMode = $bindable<PreviewResponseMode>('smart'),
+		webSearchEnabled = $bindable(false),
 		onClose
 	}: {
 		agent: { name: string; welcomeMessage: string; suggestedPrompts: string[] };
 		prompt?: string;
 		knowledgeSelection?: PreviewKnowledgeSelection;
 		responseMode?: PreviewResponseMode;
+		webSearchEnabled?: boolean;
 		onClose: () => void;
 	} = $props();
 	let promptInput = $state<HTMLTextAreaElement | null>(null);
@@ -99,9 +102,7 @@
 			/>
 			<div class="flex items-center gap-2 px-3 pb-3">
 				<AgentKnowledgeMenu bind:selection={knowledgeSelection} />
-				<Button variant="ghost" size="icon" class="size-8" aria-label="More actions" disabled
-					><Plus /></Button
-				>
+				<AgentMoreActionsMenu bind:webSearchEnabled />
 				<AgentResponseModeMenu bind:mode={responseMode} />
 				<Button
 					class="size-8 bg-[rgb(0,145,218)] text-white"
