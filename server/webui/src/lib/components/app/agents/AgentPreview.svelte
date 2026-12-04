@@ -3,15 +3,18 @@
 	import { Plus, Send, Sparkles, X } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Textarea } from '$lib/components/ui/textarea';
+	import AgentKnowledgeMenu, { type PreviewKnowledgeSelection } from './AgentKnowledgeMenu.svelte';
 
 	const previewId = $props.id();
 	let {
 		agent,
 		prompt = $bindable(''),
+		knowledgeSelection = $bindable<PreviewKnowledgeSelection>({ mode: 'all', sourceIds: [] }),
 		onClose
 	}: {
 		agent: { name: string; welcomeMessage: string; suggestedPrompts: string[] };
 		prompt?: string;
+		knowledgeSelection?: PreviewKnowledgeSelection;
 		onClose: () => void;
 	} = $props();
 	let promptInput = $state<HTMLTextAreaElement | null>(null);
@@ -92,7 +95,7 @@
 				class="max-h-40 min-h-24 resize-none rounded-none border-0 shadow-none focus-visible:ring-0 dark:bg-transparent"
 			/>
 			<div class="flex items-center gap-2 px-3 pb-3">
-				<Button variant="outline" size="sm" disabled>All</Button>
+				<AgentKnowledgeMenu bind:selection={knowledgeSelection} />
 				<Button variant="ghost" size="icon" class="size-8" aria-label="More actions" disabled
 					><Plus /></Button
 				>

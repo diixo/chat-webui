@@ -24,6 +24,7 @@
 	import * as Sheet from '$lib/components/ui/sheet';
 	import AgentInstructionsEditor from '$lib/components/app/agents/AgentInstructionsEditor.svelte';
 	import AgentPreview from '$lib/components/app/agents/AgentPreview.svelte';
+	import type { PreviewKnowledgeSelection } from '$lib/components/app/agents/AgentKnowledgeMenu.svelte';
 	import {
 		ChatAgentsService,
 		type ChatAgent,
@@ -44,6 +45,7 @@
 	let draft = $state<AgentDraft>(emptyDraft());
 	let preview = $state<AgentDraft>(emptyDraft());
 	let previewPrompt = $state('');
+	let previewKnowledgeSelection = $state<PreviewKnowledgeSelection>({ mode: 'all', sourceIds: [] });
 	const desktopPreview = new MediaQuery('(min-width: 1024px)');
 	let desktopPreviewOpen = $state(true);
 	let mobilePreviewOpen = $state(false);
@@ -128,6 +130,7 @@
 			savedDraft = JSON.stringify(draft);
 			editingName = false;
 			editingDescription = false;
+			previewKnowledgeSelection = { mode: 'all', sourceIds: [] };
 			updatePreview();
 		} catch {
 			if (version === requestVersion)
@@ -597,7 +600,12 @@
 			aria-label="Agent chat panel"
 			tabindex="-1"
 		>
-			<AgentPreview agent={preview} bind:prompt={previewPrompt} onClose={closePreview} />
+			<AgentPreview
+				agent={preview}
+				bind:prompt={previewPrompt}
+				bind:knowledgeSelection={previewKnowledgeSelection}
+				onClose={closePreview}
+			/>
 		</aside>
 	{/if}
 </div>
@@ -621,7 +629,12 @@
 					>Preview the agent's welcome message and suggested prompts.</Sheet.Description
 				>
 			</Sheet.Header>
-			<AgentPreview agent={preview} bind:prompt={previewPrompt} onClose={closePreview} />
+			<AgentPreview
+				agent={preview}
+				bind:prompt={previewPrompt}
+				bind:knowledgeSelection={previewKnowledgeSelection}
+				onClose={closePreview}
+			/>
 		</Sheet.Content>
 	</Sheet.Root>
 {/if}
